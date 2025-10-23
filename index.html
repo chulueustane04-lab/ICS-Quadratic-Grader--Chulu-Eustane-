@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quadratic Solver & Grader</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 600px; }
+    h1, h2 { color: #333; }
+    label { display: block; margin-top: 10px; }
+    input[type="number"] { width: 100%; padding: 8px; margin-top: 5px; }
+    button { margin-top: 10px; padding: 10px 15px; }
+    .result, .error { margin-top: 10px; padding: 10px; border-radius: 5px; }
+    .result { background-color: #e0f7fa; }
+    .error { background-color: #ffebee; color: #c62828; }
+  </style>
+</head>
+<body>
+  <h1>Quadratic Solver & Grading Tool</h1>
+  <p>Enter values to solve a quadratic equation or convert a score to a grade.</p>
+
+  <h2>Quadratic Equation Solver</h2>
+  <label for="a">Coefficient a:</label>
+  <input type="number" id="a" />
+  <label for="b">Coefficient b:</label>
+  <input type="number" id="b" />
+  <label for="c">Coefficient c:</label>
+  <input type="number" id="c" />
+  <button onclick="solveQuadratic()">Compute</button>
+  <button onclick="resetQuadratic()">Reset</button>
+  <div id="quadError" class="error" style="display:none;"></div>
+  <div id="quadResult" class="result" style="display:none;"></div>
+
+  <h2>Grading System</h2>
+  <label for="score">Enter Score (0–100):</label>
+  <input type="number" id="score" />
+  <button onclick="computeGrade()">Compute</button>
+  <button onclick="resetGrade()">Reset</button>
+  <div id="gradeError" class="error" style="display:none;"></div>
+  <div id="gradeResult" class="result" style="display:none;"></div>
+
+  <script>
+    function solveQuadratic() {
+      const a = parseFloat(document.getElementById("a").value);
+      const b = parseFloat(document.getElementById("b").value);
+      const c = parseFloat(document.getElementById("c").value);
+      const errorDiv = document.getElementById("quadError");
+      const resultDiv = document.getElementById("quadResult");
+      errorDiv.style.display = "none";
+      resultDiv.style.display = "none";
+
+      if (isNaN(a) || isNaN(b) || isNaN(c)) {
+        errorDiv.textContent = "Please enter valid numbers for a, b, and c.";
+        errorDiv.style.display = "block";
+        return;
+      }
+      if (a === 0) {
+        errorDiv.textContent = "Coefficient 'a' must not be zero.";
+        errorDiv.style.display = "block";
+        return;
+      }
+
+      const D = b * b - 4 * a * c;
+      let nature = "";
+      let roots = "";
+
+      if (D > 0) {
+        nature = "Two distinct real roots";
+        const root1 = (-b + Math.sqrt(D)) / (2 * a);
+        const root2 = (-b - Math.sqrt(D)) / (2 * a);
+        roots = `Root 1: ${root1.toFixed(2)}, Root 2: ${root2.toFixed(2)}`;
+      } else if (D === 0) {
+        nature = "One real repeated root";
+        const root = -b / (2 * a);
+        roots = `Root: ${root.toFixed(2)}`;
+      } else {
+        nature = "Two complex conjugate roots";
+        const realPart = (-b / (2 * a)).toFixed(2);
+        const imagPart = (Math.sqrt(-D) / (2 * a)).toFixed(2);
+        roots = `Root 1: ${realPart} + ${imagPart}i, Root 2: ${realPart} - ${imagPart}i`;
+      }
+
+      resultDiv.innerHTML = `Discriminant (D): ${D.toFixed(2)}<br>${nature}<br>${roots}`;
+      resultDiv.style.display = "block";
+    }
+
+    function resetQuadratic() {
+      document.getElementById("a").value = "";
+      document.getElementById("b").value = "";
+      document.getElementById("c").value = "";
+      document.getElementById("quadError").style.display = "none";
+      document.getElementById("quadResult").style.display = "none";
+    }
+
+    function computeGrade() {
+      const score = parseInt(document.getElementById("score").value);
+      const errorDiv = document.getElementById("gradeError");
+      const resultDiv = document.getElementById("gradeResult");
+      errorDiv.style.display = "none";
+      resultDiv.style.display = "none";
+
+      if (isNaN(score) || score < 0 || score > 100) {
+        errorDiv.textContent = "Please enter a score between 0 and 100.";
+        errorDiv.style.display = "block";
+        return;
+      }
+
+      let grade = "";
+      if (score >= 85) grade = "A+";
+      else if (score >= 75) grade = "A";
+      else if (score >= 65) grade = "B+";
+      else if (score >= 60) grade = "B";
+      else if (score >= 55) grade = "C+";
+      else if (score >= 50) grade = "C";
+      else grade = "D";
+
+      resultDiv.textContent = `Score ${score} → Grade ${grade}`;
+      resultDiv.style.display = "block";
+    }
+
+    function resetGrade() {
+      document.getElementById("score").value = "";
+      document.getElementById("gradeError").style.display = "none";
+      document.getElementById("gradeResult").style.display = "none";
+    }
+  </script>
+</body>
+</html>
